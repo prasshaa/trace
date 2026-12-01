@@ -357,7 +357,7 @@ def _plain_peer_sentence(sentence: str) -> str:
 
 def _about_the_group(sentence: str) -> bool:
     return bool(re.search(
-        r"closest PMs|cohort PMs|paths like yours|path like yours|of PMs|inside the employer|"
+        r"closest PMs|cohort PMs|paths like yours|path like yours|background like yours|of PMs|inside the employer|"
         r"inside their employer|moved into product",
         sentence or "", re.I))
 

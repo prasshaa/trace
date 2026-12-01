@@ -172,6 +172,54 @@ def duration_span(low: float, high: float) -> str:
     return f"{duration_phrase(low)} to {duration_phrase(high)}"
 
 
+_SHARE = re.compile(r"(?<![\d–\-])(\d+) of the (\d+) (?:closest|cohort) PMs\b")
+_MOST = re.compile(r"Most of the \d+ (?:closest|cohort) PMs\b")
+_AMONG = re.compile(r"Among the (\d+) closest PMs\b")
+_CAME = re.compile(r"(?<![\d–\-])(\d+) came from\b")
+_ALL_N = re.compile(r"\bof all (\d+) PMs\b")
+_ALL_BARE = re.compile(r"\bof all (\d+)\.")
+
+
+def _percent(count: int, known: int) -> int:
+    """Half up, so 17 of 40 is 43%, not the banker's 42%."""
+    return int(count * 100 / known + 0.5)
+
+
+def present_peer_sentence(text: str) -> str:
+    """Show a share of at least 10 as a percentage. A count under 10, and a 5–9 band, stay as they are.
+
+    The cited sentence is this text. A later quote has to repeat it, not the raw count it replaced.
+    """
+    if not text:
+        return text
+
+    def share(match: re.Match) -> str:
+        count, known = int(match.group(1)), int(match.group(2))
+        if count < 10 or known < 10:
+            return match.group(0)
+        return f"{_percent(count, known)}% of PMs with a background like yours"
+
+    def came(match: re.Match, known: int) -> str:
+        count = int(match.group(1))
+        if count < 10 or known < 10:
+            return match.group(0)
+        return f"{_percent(count, known)}% came from"
+
+    text = _SHARE.sub(share, text)
+    text = _MOST.sub("Most PMs with a background like yours", text)
+    among = _AMONG.search(text)
+    if among:
+        known = int(among.group(1))
+        text = _CAME.sub(lambda match: came(match, known), text)
+        text = _AMONG.sub("Among PMs with a background like yours", text)
+    text = text.replace("closest PMs", "PMs with a background like yours")
+    text = text.replace("closest profiles", "PMs with a background like yours")
+    text = text.replace("PMs with paths like yours", "PMs with a background like yours")
+    text = _ALL_N.sub("of all PMs", text)
+    text = _ALL_BARE.sub("of these PMs.", text)
+    return text
+
+
 def _share(count: int, known: int, rest: str, cohort_count: int, cohort_known: int, cohort_n: int,
            min_lift: Optional[float] = MIN_LIFT):
     """(sentence or None, lift). A base under 10 is not phrased as 'most of the N'.
@@ -197,7 +245,7 @@ def _share(count: int, known: int, rest: str, cohort_count: int, cohort_known: i
         text += f", compared with about {pct}% of all {cohort_n} PMs."
     elif not text.endswith("."):
         text += "."
-    return text, lift
+    return present_peer_sentence(text), lift
 
 
 def stats_from_rows(rows: Sequence[dict]) -> dict:
@@ -412,11 +460,11 @@ def present(group: dict, cohort: Optional[dict] = None, user: Optional[dict] = N
         return {"available": False, "reason": "too_few"}
     ranked = _rank(_candidates(group, cohort, cohort_n, user))
     extra = progression_lines(by_first or {}, user)
-    patterns = [{"id": f"PEER-{i + 1}", "text": item["text"]} for i, item in enumerate(ranked)]
+    patterns = [{"id": f"PEER-{i + 1}", "text": present_peer_sentence(item["text"])} for i, item in enumerate(ranked)]
     for line in extra:
         if len(patterns) >= 10:
             break
-        patterns.append({"id": f"PEER-{len(patterns) + 1}", "text": line})
+        patterns.append({"id": f"PEER-{len(patterns) + 1}", "text": present_peer_sentence(line)})
     prior = (user or {}).get("prior") or ""
     preface = ""
     if prior and background_counts is not None and int(background_counts.get(prior) or 0) < 5:
@@ -428,14 +476,14 @@ def present(group: dict, cohort: Optional[dict] = None, user: Optional[dict] = N
         "available": True,
         "synthetic": False,
         "neighbour_count": total,
-        "headline": "PMs with paths like yours",
+        "headline": "PMs with a background like yours",
         "match_line": (
             f"Matched by similarity of career path. Matched on your background: {prior}."
             if prior and group.get("priors", {}).get(prior, 0) >= 10
             else "Matched by similarity of career path."
         ),
         "preface": preface,
-        "disclaimer": "These are patterns across the closest profiles, not a prediction and not a guarantee.",
+        "disclaimer": "These describe PMs with a background like yours. They are not a prediction and not a guarantee.",
         "patterns": patterns,
         "takeaways": _takeaways(ranked, group.get("internal") or 0, group.get("external") or 0),
         "note": "Your profile is not in this group. A pattern shared by fewer than 5 people is left out. "
@@ -514,7 +562,7 @@ def patterns_from_neighbours(rows: Sequence[dict], target_level: str, cohort_row
         for line in in_pm_lines(rows, cohort_rows, features):
             if len(view["patterns"]) >= 10:
                 break
-            view["patterns"].append({"id": f"PEER-{len(view['patterns']) + 1}", "text": line})
+            view["patterns"].append({"id": f"PEER-{len(view['patterns']) + 1}", "text": present_peer_sentence(line)})
     return view
 
 

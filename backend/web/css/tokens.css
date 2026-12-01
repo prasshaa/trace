@@ -1,5 +1,5 @@
 /* Trace design tokens.
-   Premium product UI: warm off-white, ink, one indigo accent, and a display serif used only for a few headlines.
+   Premium product UI: warm off-white, ink, one green accent (the landing page's #0E4A44), and a display serif used only for a few headlines.
    Self-hosted fonts (SIL Open Font License): Inter for UI, Instrument Serif for display.
    Every text/surface pair used for reading text meets WCAG AA. Keep these values in sync with the landing site.
 
@@ -7,16 +7,15 @@
      paper            #FAFAF9   page background
      surface          #FFFFFF   cards
      surface-sunk     #F5F5F4   quiet fills
-     surface-tint     #EEF2FF   selected / accent wash
+     surface-tint     #E7F3F1   selected / accent wash
      border           #E7E5E4   1px hairline
      border-strong    #D6D3D1
      ink              #0F172A   primary text, 17:1 on paper
      ink-2            #334155   secondary text, 9.9:1 on paper
      ink-3            #64748B   muted text, 4.6:1 on paper, 4.8:1 on white
-     accent           #4F46E5   indigo, 6.3:1 white on accent
-     accent-strong    #4338CA
-     accent-violet    #7C3AED   gradient partner, 5.7:1 white on violet
-     accent-soft      #EEF2FF
+     accent           #0E4A44   landing-page green, 10.1:1 white on accent
+     accent-strong    #0A3531   hover, 13.4:1 white on accent
+     accent-soft      #E7F3F1
 
    Type
      UI               Inter, 15px body, 13px supporting, 12px meta
@@ -26,7 +25,7 @@
    Space            8px grid (4px for fine adjustments)
    Radius           8 / 12 / 16px
    Shadow           soft layered, ink at low alpha
-   Focus            2px white gap, 2px indigo ring
+   Focus            2px white gap, 2px green ring
 */
 @font-face {
   font-family: "Inter";
@@ -66,7 +65,7 @@
   --paper: #fafaf9;
   --surface: #ffffff;
   --surface-sunk: #f5f5f4;
-  --surface-tint: #eef2ff;
+  --surface-tint: #e7f3f1;
   --border: #e7e5e4;
   --border-strong: #d6d3d1;
 
@@ -76,12 +75,11 @@
   --ink-3: #64748b;
 
   /* Accent */
-  --accent: #4f46e5;
-  --accent-strong: #4338ca;
-  --accent-violet: #7c3aed;
-  --accent-soft: #eef2ff;
-  --accent-bar: #4f46e5;
-  --gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --accent: #0e4a44;
+  --accent-strong: #0a3531;
+  --accent-soft: #e7f3f1;
+  --accent-bar: #0e4a44;
+  --gradient: #0e4a44;
   --track: #e7e5e4;
 
   /* Status: always paired with a text label, never colour alone */
@@ -123,7 +121,7 @@
   --radius-lg: 16px;
   --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
   --shadow-raised: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06), 0 24px 48px rgba(15, 23, 42, 0.04);
-  --focus: 0 0 0 2px #ffffff, 0 0 0 4px #4f46e5;
+  --focus: 0 0 0 2px #ffffff, 0 0 0 4px #0e4a44;
 
   --content: 72rem;
   --narrow: 40rem;

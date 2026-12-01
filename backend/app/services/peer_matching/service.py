@@ -11,6 +11,7 @@ from pathlib import Path
 
 from app.config import get_settings
 from app.services.embeddings.provider import EmbeddingUnavailable, GteSmallOnnx
+from app.services.peer_matching.aggregate import present_peer_sentence
 from app.services.peer_matching.text import user_match_features
 
 logger = logging.getLogger(__name__)
@@ -86,16 +87,16 @@ def _from_payload(payload: dict, user: dict) -> dict:
             continue
         if any(key in item for key in ("profile_key", "prior", "level", "embedding")):
             return {"available": False, "reason": "refused"}
-        clean.append({"id": item.get("id") or f"PEER-{len(clean) + 1}", "text": item["text"]})
+        clean.append({"id": item.get("id") or f"PEER-{len(clean) + 1}", "text": present_peer_sentence(item["text"])})
     return {
         "available": bool(payload.get("available", True)) and (bool(clean) or bool(payload.get("preface"))),
         "synthetic": bool(payload.get("synthetic")),
         "neighbour_count": payload.get("neighbour_count"),
-        "headline": payload.get("headline"),
-        "match_line": payload.get("match_line") or "Matched by similarity of career path.",
-        "preface": payload.get("preface") or "",
-        "disclaimer": payload.get("disclaimer") or "These are patterns across the closest profiles, not a prediction and not a guarantee.",
+        "headline": present_peer_sentence(payload.get("headline") or ""),
+        "match_line": present_peer_sentence(payload.get("match_line") or "Matched by similarity of career path."),
+        "preface": present_peer_sentence(payload.get("preface") or ""),
+        "disclaimer": present_peer_sentence(payload.get("disclaimer") or "These describe PMs with a background like yours. They are not a prediction and not a guarantee."),
         "patterns": clean,
-        "takeaways": [line for line in (payload.get("takeaways") or []) if isinstance(line, str)],
+        "takeaways": [present_peer_sentence(line) for line in (payload.get("takeaways") or []) if isinstance(line, str)],
         "note": payload.get("note") or "",
     }

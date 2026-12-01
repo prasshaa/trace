@@ -7,8 +7,8 @@ body {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(900px 420px at 0% -10%, rgba(79, 70, 229, 0.06), transparent 55%),
-    radial-gradient(800px 380px at 100% 0%, rgba(124, 58, 237, 0.05), transparent 50%),
+    radial-gradient(900px 420px at 0% -10%, rgba(14, 74, 68, 0.06), transparent 55%),
+    radial-gradient(800px 380px at 100% 0%, rgba(14, 74, 68, 0.04), transparent 50%),
     var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -19,7 +19,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 h1, h2, h3, h4 { margin: 0; line-height: 1.25; letter-spacing: -0.02em; color: var(--ink); font-weight: 600; }
-::selection { background: #e0e7ff; color: var(--ink); }
+::selection { background: #d7ebe6; color: var(--ink); }
 p { margin: 0; }
 ul, ol { margin: 0; padding: 0; }
 a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
@@ -67,7 +67,7 @@ dl, dd { margin: 0; }
 .brand-mark {
   width: 1.15rem; height: 1.15rem; border-radius: 5px; border: 0; position: relative;
   background: var(--gradient);
-  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 1px 2px rgba(14, 74, 68, 0.35);
 }
 .brand-mark::after {
   content: ""; position: absolute; left: 3px; top: 5px; width: 8px; height: 1.5px; border-radius: 1px;

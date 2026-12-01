@@ -399,6 +399,28 @@ def test_a_structured_opening_stays_prose_and_the_limit_ends_on_a_sentence():
     assert refused["available"] is False
 
 
+def test_a_share_of_ten_or_more_is_shown_as_a_percentage_and_still_has_to_be_quoted():
+    from app.services.peer_matching.aggregate import present_peer_sentence
+    raw = "17 of the 40 closest PMs with a recorded move moved into a product role from inside the employer."
+    shown = present_peer_sentence(raw)
+    assert shown == ("43% of PMs with a background like yours with a recorded move moved into a product role "
+                     "from inside the employer.")
+    band = present_peer_sentence("5–9 of the 20 cohort PMs who started as APM are now Product Manager or above.")
+    assert band == "5–9 of the 20 cohort PMs who started as APM are now Product Manager or above."
+    assert "67%" not in present_peer_sentence("8 of the 12 closest PMs moved internally.")
+    lines = [{"id": "PEER-1", "text": shown}, {"id": "L1", "text": "Shipped the onboarding queue."}]
+    quoted = apply_guardrails({
+        "opening": "You shipped the onboarding queue.",
+        "steps": [{"text": shown, "evidence_ids": ["PEER-1"], "why": ""}],
+    }, lines)
+    assert quoted["steps"] and quoted["steps"][0]["text"] == shown
+    invented = apply_guardrails({
+        "opening": "You shipped the onboarding queue.",
+        "steps": [{"text": raw, "evidence_ids": ["PEER-1"], "why": ""}],
+    }, lines)
+    assert not invented["steps"]
+
+
 def test_the_fallback_peer_sentence_keeps_casing_and_skips_mba_and_duration():
     from app.services.ai_assessment.service import _keep_peer_pattern
     mba = "MBAs are uncommon among these PMs: about 4% of all 439."
@@ -449,7 +471,7 @@ def test_a_switcher_gets_six_patterns_without_restating_their_background():
     assert "came from Software Engineering" not in blob
     assert "Matched on your background: Software Engineering / QA / IT" in view["match_line"]
     assert "started in product as APM" in blob
-    assert "MBAs are uncommon among these PMs: about 4% of all 125." in blob
+    assert "MBAs are uncommon among these PMs: about 4% of these PMs." in blob
     assert "it took about" in months[0] and "to reach a first PM role" in months[0]
     assert "the middle half took" in months[0]
     assert "most took" not in blob
@@ -519,9 +541,9 @@ def test_an_in_product_user_gets_the_target_mix_and_years_since_career_start():
     view = patterns_from_neighbours(neighbours, "Senior Product Manager", neighbours + rest, user=user)
     blob = " ".join(item["text"] for item in view["patterns"])
     assert "are at Senior Product Manager or above" in blob
-    assert "12 came from Software Engineering / QA / IT" in blob
+    assert "60% came from Software Engineering / QA / IT" in blob
     assert "5–9 came from Design / UX" in blob
     assert "before product" in blob
     years = date.today().year - 2012
     assert f"the middle time since career start was about {years} years" in blob
-    assert "MBAs are uncommon among these PMs: about 4% of all 125." in blob
+    assert "MBAs are uncommon among these PMs: about 4% of these PMs." in blob

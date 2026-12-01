@@ -32,7 +32,7 @@ Safety, which overrides tone:
 - "worked with", "supported", "partnered" and "collaborated" are collaboration, not ownership. Do not say the person already owned or led that work.
 - If an excerpt says they did not own, set, define, decide, choose, manage, or run one thing, do not say they did that thing. A different thing in the same excerpt can still be theirs.
 - Do not introduce a percentage, count, money figure, fraction, or a word like "doubled" that is not written in the cited excerpt.
-- Use one peer pattern as one sentence in the opening or the most relevant step. Copy that pattern sentence exactly as written, including its opening words. Do not put "Of PMs with paths like yours" in front of it, and do not say "PMs" twice. Example: 17 of the 40 closest PMs moved into a product role from inside the employer. You may add at most one neutral clause, "so this is a common route". Do not add a cause or a conclusion the pattern does not state. Do not write "so scope is the promotion lever" or any other "so X is the Y" claim. A progression pattern belongs on a step about getting promoted or owning the roadmap. A background pattern belongs on a step about that background. Do not cite a PEER id on a generic preparation step, and do not use a peer pattern as evidence of what the person did.
+- Use one peer pattern as one sentence in the opening or the most relevant step. Copy that pattern sentence exactly as written, including its opening words. Do not put "Of PMs with paths like yours" in front of it, and do not say "PMs" twice. Example: 43% of PMs with a background like yours moved into a product role from inside the employer. You may add at most one neutral clause, "so this is a common route". Do not add a cause or a conclusion the pattern does not state. Do not write "so scope is the promotion lever" or any other "so X is the Y" claim. A progression pattern belongs on a step about getting promoted or owning the roadmap. A background pattern belongs on a step about that background. Do not cite a PEER id on a generic preparation step, and do not use a peer pattern as evidence of what the person did.
 - A strength is only what they did. A disclaimer is not a strength.
 - A step may tell them to ask to own something next. That is advice. Do not tell them to tell a recruiter they already owned something the excerpt denies.
 - A step may name a duration (for example two weeks) or a small count of pages.
@@ -119,10 +119,18 @@ def _env_status() -> dict:
 
 
 def _paraphrases_pattern(opening: str, pattern: str) -> bool:
-    """True when the opening already states this pattern's 'N of the M' figure."""
-    numbers = re.findall(r"\d+", pattern or "")
+    """True when the opening already states this pattern's figure, as a percentage or as 'N of the M'."""
+    if not pattern:
+        return False
+    if pattern in (opening or ""):
+        return True
+    percent = re.search(r"\d+%", pattern)
+    if percent and percent.group(0) in (opening or ""):
+        tail = pattern.split("%", 1)[-1].strip()[:24]
+        return bool(tail) and tail in (opening or "")
+    numbers = re.findall(r"\d+", pattern)
     if len(numbers) < 2:
-        return pattern in opening if pattern else False
+        return False
     return bool(re.search(rf"\b{numbers[0]}\s+of\s+(?:the\s+)?{numbers[1]}\b", opening or ""))
 
 
@@ -145,7 +153,7 @@ def _peer_sentence(pattern: str) -> str:
         return ""
     if text[-1] not in ".!?":
         text += "."
-    if re.search(r"closest PMs|of the \d+|paths like yours", text, re.I):
+    if re.search(r"closest PMs|of the \d+|paths like yours|background like yours|\d+% of PMs", text, re.I):
         return text
     return "PMs with paths like yours: " + text
 

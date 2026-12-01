@@ -193,7 +193,6 @@ function peerPanel(ws) {
     h("article.ws-card.ov-peers-card",
       h("p.ov-kind", peers.match_line || "PMs with a background like yours."),
       peers.preface ? h("p", peers.preface) : null,
-      peers.neighbour_count ? h("p.ws-display-sm", `${peers.neighbour_count} PMs with a background like yours`) : null,
       h("p", peers.disclaimer || "These describe PMs with a background like yours. They are not a prediction and not a guarantee."),
       patterns.length ? h("ul.ov-caps", patterns.map((item) => h("li.ov-cap", h("p", item.text)))) : null,
       takeaways.length ? h("div", h("h3.ws-h3", "What they did"), h("ul.plain-list", takeaways.map((line) => h("li", line)))) : null,

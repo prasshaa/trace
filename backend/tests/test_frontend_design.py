@@ -7,7 +7,7 @@ WEB = ROOT / "backend" / "web"
 
 def test_tokens_match_the_shared_palette():
     css = (WEB / "css" / "tokens.css").read_text()
-    for token in ("#fafaf9", "#ffffff", "#e7e5e4", "#0f172a", "#64748b", "#4f46e5", "#7c3aed",
+    for token in ("#fafaf9", "#ffffff", "#e7e5e4", "#0f172a", "#64748b", "#0e4a44", "#0a3531",
                   "--font-sans", "--font-display", "Instrument Serif", "Inter"):
         assert token in css, token
     assert "0.9375rem" in css  # 15px body

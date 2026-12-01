@@ -6,7 +6,7 @@ and views; the JS modules live in `backend/web/js/`. Technical notes are in `bac
 **Character:** a quiet product surface, closer to a designed tool than a document:
 - warm off-white paper (`#FAFAF9`), white cards, a 1px stone border (`#E7E5E4`) and a soft layered shadow;
 - ink `#0F172A`, secondary `#334155`, muted slate `#64748B`;
-- one accent, indigo `#4F46E5`, with an indigo-to-violet gradient (`#4F46E5` → `#7C3AED`) only on the mark, primary buttons, the reading highlight and key data;
+- one accent, the landing page's green `#0E4A44` (hover `#0A3531`), used on the mark, primary buttons, the assessment highlight and key data;
 - Inter at 15px for UI text, tight tracking on headings; Instrument Serif only for the sign-in headline, the plan title and the reading's opening line;
 - 8px spacing, 12–16px radii, visible focus rings, and text/surface pairs that meet WCAG AA;
 - status colours are always paired with a text label;
