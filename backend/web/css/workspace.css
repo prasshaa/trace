@@ -1,7 +1,19 @@
 /* Career-planning workspace (Overview, My Roadmap, Learn & Develop, Experience & Reposition, Profile & evidence).
    Editorial direction: warm ivory page, white cards with fine warm borders, deep teal for actions and selection, sage
    for highlights, serif display headings. Uses the existing tokens (tokens.css). */
-.ws-page { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: calc(100vh - var(--header-h)); max-width: 92rem; margin: 0 auto; }
+.ws-page { display: block; max-width: 68rem; margin: 0 auto; }
+.ws-tabs { margin-bottom: 1.75rem; }
+.ws-tabs ul {
+  display: flex; flex-wrap: wrap; gap: 2px; width: max-content; max-width: 100%; list-style: none; margin: 0; padding: 3px;
+  background: var(--surface-sunk); border-radius: 12px;
+}
+.ws-tab {
+  display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.85rem; border-radius: 9px;
+  color: var(--ink-2); text-decoration: none; font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.011em; white-space: nowrap;
+}
+.ws-tab:hover { color: var(--ink); }
+.ws-tab[aria-current="page"], .ws-tab.is-active { background: var(--mint); color: var(--accent); }
+.ws-tab:focus-visible { box-shadow: var(--focus); outline: none; }
 .ws-side { border-right: 1px solid var(--border); padding: var(--s5) var(--s4); background: rgba(255, 255, 255, 0.45); }
 .ws-nav { position: sticky; top: calc(var(--header-h) + var(--s5)); }
 .ws-nav-label { padding: 0 var(--s3); margin-bottom: var(--s3); }
@@ -491,4 +503,44 @@
 .co-breakdown { margin-top: var(--s4); }
 @media (max-width: 860px) {
   .ov-routes { grid-template-columns: 1fr; }
+}
+
+/* Open plan: full width, tabs on top, sections instead of nested cards. */
+.ws-main { padding: 1.5rem 1.5rem 4rem; }
+.ws-picker { display: none; }
+.ws-content .ws-card,
+.ov-ai .ws-card {
+  background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0;
+}
+.ov-ai .ws-card::before, .reading-card::before { display: none; }
+.reading-opening {
+  display: block; background: var(--mint); padding: 1.1rem 1.25rem; border-radius: 14px;
+}
+.ov-letter { background: var(--mint); color: var(--accent); }
+.ws-content .ws-chip:not(.is-caution):not(.is-info) { background: var(--mint); color: var(--accent); }
+.ws-content .ws-section { padding-top: 1.75rem; border-top: 1px solid var(--border); }
+.ws-route { display: flex; align-items: center; gap: 0.85rem; flex-wrap: nowrap; flex-direction: row; }
+.ws-route-step {
+  display: flex; align-items: flex-start; gap: 0.6rem; flex: 0 1 auto; padding: 0; border: 0; background: transparent;
+  position: static;
+}
+.ws-route-step::before, .ws-route-step::after { content: none; display: none; }
+.ws-route-dot { width: 0.65rem; height: 0.65rem; margin-top: 0.28rem; border-radius: 50%; background: var(--accent); flex: none; }
+.ws-route-step.is-target .ws-route-dot { background: var(--accent-strong); }
+.ws-route-label { margin: 0; }
+.ws-route-join {
+  flex: 0 0 4.5rem; height: 2px; background: var(--accent); border-radius: 2px; position: relative; align-self: center;
+}
+.ws-route-join::after {
+  content: ""; position: absolute; right: -1px; top: -3px; border: 4px solid transparent; border-left: 6px solid var(--accent);
+}
+@media (max-width: 900px) {
+  .ws-picker { display: none; }
+  .ws-route { flex-direction: column; align-items: flex-start; }
+  .ws-route-join { width: 2px; height: 1.35rem; flex: none; margin-left: 0.22rem; }
+  .ws-route-join::after {
+    left: -3px; right: auto; top: auto; bottom: -1px;
+    border: 4px solid transparent; border-top: 6px solid var(--accent);
+  }
+  .ws-route-arrow { transform: none; }
 }

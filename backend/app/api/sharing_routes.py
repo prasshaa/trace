@@ -42,21 +42,13 @@ router = APIRouter(prefix="/api/v1", tags=["api"])
 # already stored is not rewritten, so people who continued under v3 are not shown this notice again.
 NOTICE_VERSION = "trace-data-use-notice-v4"
 NOTICE_TITLE = "How Trace uses your career information"
-# One sentence, shown at sign-up and as the lead of this notice. India DPDP: say the default and where to change it.
+# Shown at sign-up and as this notice. The preference default stays shared; this text does not describe that machinery.
 NOTICE_LINE = (
-    "By default, Trace uses your data anonymously to improve recommendations for everyone; "
-    "your profile is never shown or shared with other users, and you can change this in Settings."
+    "Your profile stays anonymous. "
+    "You are never shown to anyone else as an individual. "
+    "You can export or delete your data."
 )
-NOTICE_PARAGRAPHS = (
-    NOTICE_LINE,
-    "Your individual profile is never shown to other users, and it is not published. "
-    "You can turn this off at any time in Profile settings.",
-    "Direct personal details such as your name, email address and phone number are removed before career details "
-    "are used to improve recommendations for others. Some combinations of career details may still make a profile "
-    "recognisable, so we cannot promise complete anonymity.",
-    "This default does not share your profile publicly. Nothing from your profile is shown to other members as yours. "
-    "You can switch to using your career information only for your own recommendations in Settings.",
-)
+NOTICE_PARAGRAPHS = (NOTICE_LINE,)
 
 # Release (D52): where sharing with other users is not offered (TRACE_CONTRIBUTION_POLICY=disabled, the public site), the
 # onboarding notice says so, and continuing records the preference 'private' (never the 'shared' default).

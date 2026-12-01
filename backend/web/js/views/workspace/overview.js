@@ -115,8 +115,10 @@ function routeSteps(steps) {
   const label = { current: "Now", intermediate: "Then", target: "Target" };
   const parts = [];
   steps.forEach((s, i) => {
-    if (i) parts.push(h("span.ws-route-arrow", { "aria-hidden": "true" }, icon("arrow", "ws-icon-sm")));
-    parts.push(h(`div.ws-route-step.is-${s.position}`, { role: "listitem" }, h("p.ws-route-label", label[s.position]), h("p.ws-route-role", s.title)));
+    if (i) parts.push(h("span.ws-route-join", { "aria-hidden": "true" }));
+    parts.push(h(`div.ws-route-step.is-${s.position}`, { role: "listitem" },
+      h("span.ws-route-dot", { "aria-hidden": "true" }),
+      h("div", h("p.ws-route-label", label[s.position]), h("p.ws-route-role", s.title))));
   });
   return h("div.ws-route", { role: "list", "aria-label": "Route" }, parts);
 }
@@ -279,7 +281,9 @@ function aiPanel(ws) {
           ? "The career assessment is off until a model is configured. Trace will not invent one."
           : ai.status === "retry"
             ? (ai.detail || "The assessment didn't finish. Open the plan again to try once more. Your next-move plan is unchanged.")
-            : "The model didn't return an assessment this time. Your next-move plan below is unchanged."),
+            : ai.status === "limited"
+              ? (ai.detail || "Too many assessments were started. Wait a while and try again. Your next-move plan is unchanged.")
+              : "The model didn't return an assessment this time. Your next-move plan below is unchanged."),
         h("p.small.muted", ai.status === "not_configured"
           ? `Set ${env}. The key stays in the environment.`
           : (ai.status === "retry" ? null : (ai.detail || ""))),

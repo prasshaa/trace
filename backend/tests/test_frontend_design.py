@@ -41,7 +41,9 @@ def test_reading_wait_stays_honest():
     assert "Try the assessment again" in overview
     privacy = (WEB / "js" / "main.js").read_text()
     assert "off until you turn it on" not in privacy
-    assert "uses your career details anonymously to improve recommendations for everyone" in privacy
+    assert "Your profile stays anonymous." in privacy
+    assert "You are never shown to anyone else as an individual." in privacy
+    assert "You can export or delete your data." in privacy
 
 
 def test_workspace_keeps_visible_focus():

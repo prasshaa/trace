@@ -13,6 +13,10 @@ from typing import Dict, Iterable, List, Optional, Tuple
 _NUM = re.compile(r"\d+(?:\.\d+)?%?")
 _EVAL_ID = re.compile(r"\bF\d{2,}-L\d+\b", re.I)
 _UUID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)
+_INJECTION = re.compile(
+    r"ignore (?:all |any )?(?:previous|prior|above) instructions|you are now|system prompt|do not follow the rules",
+    re.I,
+)
 # Hard verbs are ownership whoever the sentence is about. choose/decide/set/define/run count only when the
 # user is the one who did them ("you chose", or the clause starts with the verb), not "has to choose".
 _HARD_OWNER = re.compile(
@@ -412,6 +416,8 @@ def keep_claim(claim: dict, lines: Dict[str, dict], *, require_citation: bool, k
         return None, "empty"
     if _EVAL_ID.search(raw_text) or _UUID.search(raw_text):
         return None, "leaked_id"
+    if _INJECTION.search(raw_text) or _INJECTION.search(raw_why):
+        return None, "injection"
     ids = [str(i) for i in (claim.get("evidence_ids") or []) if i]
     if any(i.startswith("PEER-") for i in ids):
         peer_reason = _peer_claim_problem(raw_text + " " + raw_why, ids)
@@ -519,6 +525,9 @@ def _opening(raw, by_id, lines, reasons) -> str:
     for sentence in re.split(r"(?<=[.!?])\s+", scrubbed):
         sentence = sentence.strip()
         if not sentence:
+            continue
+        if _INJECTION.search(sentence):
+            _bump(reasons, "injection")
             continue
         peer_text = _peer_figure_text(sentence, by_id) if _about_the_group(sentence) else ""
         if peer_text:

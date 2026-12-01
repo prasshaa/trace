@@ -9,7 +9,7 @@
   font-size: var(--text-xs); font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent);
   margin-bottom: var(--s2);
 }
-.page-title { font-family: var(--font-sans); font-size: var(--text-3xl); font-weight: 620; letter-spacing: -0.03em; }
+.page-title { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 400; letter-spacing: -0.03em; }
 .page-title.display { font-family: var(--font-display); font-weight: 400; font-size: var(--text-display); line-height: 1.08; letter-spacing: -0.03em; }
 .lead { margin-top: var(--s3); font-size: var(--text-md); color: var(--ink-2); max-width: 40rem; line-height: 1.6; }
 .section-title { font-family: var(--font-sans); font-size: var(--text-xl); font-weight: 620; letter-spacing: -0.02em; }

@@ -89,11 +89,17 @@ export function takeOAuthError() {
   const hash = new URLSearchParams(window.location.hash.replace(/^#\/?[^?]*\??/, ""));
   const message = params.get("error_description") || hash.get("error_description");
   if (message) window.history.replaceState(null, "", appUrl());
-  return message ? message.replace(/\+/g, " ") : null;
+  return message ? safeOAuthMessage(message) : null;
 }
 
 function appUrl() {
   return `${window.location.origin}/app/`;
+}
+
+/** The provider's error is shown as text. Strip control characters and markup, and keep it short. */
+function safeOAuthMessage(message) {
+  const clean = String(message).replace(/\+/g, " ").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim();
+  return clean.slice(0, 180);
 }
 
 function friendlyAuthError(error) {

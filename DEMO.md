@@ -49,7 +49,9 @@ cd backend && .venv/bin/python -m scripts.load_peer_cohort --csv PATH --dsn-env 
 ```
 
 `DATABASE_URL` is the admin connection string, read from the environment and never printed. The plan then shows
-"PMs with paths like yours" from group patterns only. `TRACE_CAREER_ORIGINS` is unchanged.
+"PMs with a background like yours" from group patterns only. `TRACE_CAREER_ORIGINS` is unchanged.
+For a demo of semantic cohort search, set `TRACE_PEER_MATCHING=1`, `TRACE_EMBEDDINGS=1` and `TRACE_SEMANTIC_RETRIEVAL=1`
+together. All three stay off unless the environment sets them. Do not set them on production.
 
 ## Model and retrieval
 

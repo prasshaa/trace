@@ -21,6 +21,7 @@ import ipaddress
 import logging
 import os
 import threading
+from contextvars import ContextVar
 import time
 from collections import deque
 from typing import Callable, Deque, Dict, List, Optional, Sequence, Tuple
@@ -33,8 +34,10 @@ from app.api.deps import current_owner, db_connection
 from app.config import Settings, get_settings
 
 logger = logging.getLogger(__name__)
-BUCKETS = ("upload", "mutation", "read")
+BUCKETS = ("upload", "mutation", "read", "narrative")
 Rule = Tuple[int, float]
+# Rejected access tokens, per IP, in this process. Sign-in itself is Supabase Auth, which has its own limit.
+AUTH_REJECTS: Rule = (300, 60)
 
 
 class RateLimited(Exception):
@@ -88,6 +91,11 @@ class SlidingWindowLimiter:
                 self._hits.setdefault(key, deque()).append(now)
 
 
+# This only slows guessing against the Trace API. It does not replace the shared postgres buckets.
+_auth_rejects = SlidingWindowLimiter()
+_process_limiter = SlidingWindowLimiter()
+
+
 def consume_shared(conn: psycopg.Connection, keys_and_rules: Sequence[Tuple[str, Rule]]) -> None:
     """One short transaction on the runtime connection: trace_ops.consume_rate_limit (atomic, shared)."""
     keys: List[str] = [k for k, _ in keys_and_rules]
@@ -118,6 +126,18 @@ def _one_ip(value: str) -> bool:
     return True
 
 
+_client_ip: ContextVar[str] = ContextVar("trace_client_ip", default="")
+
+
+def bind_client_ip(ip: str) -> None:
+    """Remember the request IP for work started on this request, such as a narrative."""
+    _client_ip.set(ip or "")
+
+
+def bound_client_ip() -> str:
+    return _client_ip.get() or "unknown"
+
+
 def client_ip(request: Request) -> str:
     """The address the per-IP limit uses. Never the leftmost forwarded address."""
     fly = (request.headers.get("fly-client-ip") or "").strip()
@@ -128,6 +148,38 @@ def client_ip(request: Request) -> str:
         if parts and _one_ip(parts[-1]):
             return parts[-1]
     return request.client.host if request.client and request.client.host else "unknown"
+
+
+def charge(conn: psycopg.Connection, bucket: str, owner, ip: str, settings: Optional[Settings] = None) -> None:
+    """Enforce one bucket for a known owner and client IP. A limiter failure refuses the call."""
+    settings = settings or get_settings()
+    if bucket not in BUCKETS:
+        raise ValueError(bucket)
+    if not settings.trace_rate_limits_enabled:
+        return
+    try:
+        user_rule = parse_rule(getattr(settings, f"rate_limit_{bucket}_user"))
+        ip_rule = parse_rule(getattr(settings, f"rate_limit_{bucket}_ip"))
+    except (ValueError, AttributeError) as exc:
+        raise RateLimiterUnavailable("invalid rate limit configuration") from exc
+    ns = settings.trace_rate_limit_namespace
+    rules = [(f"{ns}:{bucket}:user:{owner}", user_rule), (f"{ns}:{bucket}:ip:{ip or 'unknown'}", ip_rule)]
+    backend = settings.trace_rate_limit_backend
+    if backend == "postgres":
+        consume_shared(conn, rules)
+    elif backend == "memory" and settings.trace_rate_limit_allow_memory:
+        get_process_limiter().check(rules)
+    else:
+        raise RateLimiterUnavailable("the rate limiter backend is not allowed")
+
+
+def get_process_limiter() -> SlidingWindowLimiter:
+    return _process_limiter
+
+
+def rejected_token(ip: str) -> None:
+    """Count one rejected access token for this IP. Raises RateLimited past the window."""
+    _auth_rejects.check([(f"auth:reject:{ip or 'unknown'}", AUTH_REJECTS)])
 
 
 def limit(bucket: str):

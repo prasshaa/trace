@@ -17,9 +17,9 @@ def test_the_onboarding_default_is_anonymous_recommendation_use_and_not_a_publis
     assert "values (v_uid, 'private', 'onboarding_default', p_notice_version)" in OLD.read_text()
     assert NOTICE_VERSION == "trace-data-use-notice-v4"
     assert NOTICE_PARAGRAPHS[0] == NOTICE_LINE
-    assert "uses your data anonymously to improve recommendations for everyone" in NOTICE_LINE
-    assert "never shown or shared with other users" in NOTICE_LINE
-    assert "change this in Settings" in NOTICE_LINE
+    assert "Your profile stays anonymous." in NOTICE_LINE
+    assert "You are never shown to anyone else as an individual." in NOTICE_LINE
+    assert "You can export or delete your data." in NOTICE_LINE
 
 
 def test_the_demo_policy_keeps_the_shared_notice_and_does_not_queue_a_pool():
@@ -41,6 +41,4 @@ def test_sign_up_and_settings_use_the_same_words_as_the_notice():
     signin = (ROOT / "backend/web/js/views/signin.js").read_text()
     settings = (ROOT / "backend/web/js/views/settings.js").read_text()
     assert NOTICE_LINE in signin
-    assert "Use my data anonymously to improve recommendations for everyone" in settings
-    assert "Your profile is never shown or shared with other users." in settings
-    assert "You can turn this off here at any time." in settings
+    assert "Use my profile anonymously to improve Trace" in settings

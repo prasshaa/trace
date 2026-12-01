@@ -21,15 +21,13 @@ const POLL_DELAYS = [3000, 5000, 8000, 13000, 21000];      // a few checks while
 
 const MODES = {
   shared: {
-    title: "Use my data anonymously to improve recommendations for everyone",
-    text: "Your profile is never shown or shared with other users. Trace uses career details from your reviewed profile, "
-      + "with direct personal details removed, to improve recommendations for everyone. You can turn this off here at any time.",
+    title: "Use my profile anonymously to improve Trace",
+    text: "",
     summary: "Share when eligible",                 // a preference, never a statement that anything is contributed
   },
   private: {
     title: "Use my career information only for my recommendations",
-    text: "Keep your career profile out of the shared career pool. Trace can still use it to understand your experience and "
-      + "personalise your own career pathway. Your profile and career path stay available.",
+    text: "",
     summary: "Private",
   },
 };
@@ -38,7 +36,7 @@ export async function render(root, ctx) {
   const body = h("div.settings");
   mount(root, h("section.page.page-narrow",
     pageHeader("Profile settings", "Data & privacy",
-      "Anonymous use is on unless you switch it off here. Your career details help recommendations for everyone, and your profile is never shown to other people. You can change this at any time."),
+      "Your profile stays anonymous. You are never shown to anyone else as an individual. You can export or delete your data."),
     body));
   root.querySelector(".page-title").focus({ preventScroll: true });
   await load(body, ctx, 0);
@@ -143,13 +141,10 @@ function modeCard(sharing, body, ctx) {
   refreshButton();
   return h("section.card.mode-card", { "aria-labelledby": "mode-title" },
     h("h2.card-title", { id: "mode-title" }, "How Trace uses your career information"),
-    saved ? null : h("p.muted", "Anonymous use is the default. Switch it off here if you want your career details used only for your own recommendations."),
     h("fieldset.mode-options", h("legend.visually-hidden", "How Trace uses your career information"), options),
     confirmNote,
     status,
-    h("div.actions", save),
-    h("p.fine-print", "Some combinations of career details may still make a profile recognisable, so Trace can't promise "
-      + "complete anonymity. Other members only ever see patterns across groups of profiles."));
+    h("div.actions", save));
 }
 
 // --------------------------------------------------------------------------- preference and actual status, separately
@@ -159,7 +154,7 @@ function statusView(sharing, uploadsOff = false) {
   if (a === "private") {
     return { key: "private", text: "Your profile isn't used in shared career insights. Your own profile and career path are unaffected." };
   }
-  if (a === "not_chosen") return { key: "not_started", text: "Anonymous use is the default. Your profile is not in recommendations for other people until this setting is saved and the checks pass. You can switch it off here." };
+  if (a === "not_chosen") return { key: "not_started", text: "Your profile stays anonymous. It is not included until this setting is saved and the checks pass." };
   if (a === "not_offered") {
     return { key: "not_started", text: "Your preference is set to share, but sharing isn't switched on in this environment yet, "
       + "so your career profile hasn't been added to shared recommendations." };

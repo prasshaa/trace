@@ -91,7 +91,6 @@ def _from_payload(payload: dict, user: dict) -> dict:
     return {
         "available": bool(payload.get("available", True)) and (bool(clean) or bool(payload.get("preface"))),
         "synthetic": bool(payload.get("synthetic")),
-        "neighbour_count": payload.get("neighbour_count"),
         "headline": present_peer_sentence(payload.get("headline") or ""),
         "match_line": present_peer_sentence(payload.get("match_line") or "Matched by similarity of career path."),
         "preface": present_peer_sentence(payload.get("preface") or ""),
@@ -100,3 +99,4 @@ def _from_payload(payload: dict, user: dict) -> dict:
         "takeaways": [present_peer_sentence(line) for line in (payload.get("takeaways") or []) if isinstance(line, str)],
         "note": payload.get("note") or "",
     }
+    # The exact size of the nearest group is not shown. Shares under 5 are already omitted, and 5–9 stay a band.
