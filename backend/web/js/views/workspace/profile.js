@@ -54,7 +54,7 @@ export function render(ws) {
         h("div", h("p.ws-eyebrow", "Target timeframe"), h("p.ws-strong", goalPhrase(t) ? `${goalPhrase(t)[0].toUpperCase()}${goalPhrase(t).slice(1)} · planning goal` : "Not set"))),
       ev.confirmed_lines ? h("p.small", `${ev.confirmed_lines} confirmed lines of experience: `,
         `${ev.categorised_by_you || 0} you categorised yourself, ${ev.read_by_trace || 0} read by Trace from your own words. `,
-        "Categorising a line yourself (on your profile page) always takes precedence over Trace's reading.") : null),
+        "Categorising a line yourself (on your profile page) always takes precedence over what Trace read from your words.") : null),
     pending.length ? h("section.ws-section", { "aria-labelledby": "pe-action" },
       h("div.ws-section-head", h("h2.ws-h2", { id: "pe-action" }, "Needs your action")),
       h("article.ws-card", h("p", `${pending.length} ${pending.length === 1 ? "line is" : "lines are"} waiting for your review. Until you `

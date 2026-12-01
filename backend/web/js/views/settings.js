@@ -37,7 +37,8 @@ const MODES = {
 export async function render(root, ctx) {
   const body = h("div.settings");
   mount(root, h("section.page.page-narrow",
-    pageHeader("Profile settings", "Data & privacy", "Choose how Trace uses your career information. You can change this at any time."),
+    pageHeader("Profile settings", "Data & privacy",
+      "Anonymous use is on unless you switch it off here. Your career details help recommendations for everyone, and your profile is never shown to other people. You can change this at any time."),
     body));
   root.querySelector(".page-title").focus({ preventScroll: true });
   await load(body, ctx, 0);
@@ -142,7 +143,7 @@ function modeCard(sharing, body, ctx) {
   refreshButton();
   return h("section.card.mode-card", { "aria-labelledby": "mode-title" },
     h("h2.card-title", { id: "mode-title" }, "How Trace uses your career information"),
-    saved ? null : h("p.muted", "You haven't chosen yet. Sharing stays off until you turn it on here."),
+    saved ? null : h("p.muted", "Anonymous use is the default. Switch it off here if you want your career details used only for your own recommendations."),
     h("fieldset.mode-options", h("legend.visually-hidden", "How Trace uses your career information"), options),
     confirmNote,
     status,
@@ -158,7 +159,7 @@ function statusView(sharing, uploadsOff = false) {
   if (a === "private") {
     return { key: "private", text: "Your profile isn't used in shared career insights. Your own profile and career path are unaffected." };
   }
-  if (a === "not_chosen") return { key: "not_started", text: "Nothing is shared until a setting is in place." };
+  if (a === "not_chosen") return { key: "not_started", text: "Anonymous use is the default. Your profile is not in recommendations for other people until this setting is saved and the checks pass. You can switch it off here." };
   if (a === "not_offered") {
     return { key: "not_started", text: "Your preference is set to share, but sharing isn't switched on in this environment yet, "
       + "so your career profile hasn't been added to shared recommendations." };

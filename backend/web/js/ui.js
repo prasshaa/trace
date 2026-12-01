@@ -32,14 +32,71 @@ export function notice(text, { tone = "info", title = null, role = null, action 
 }
 
 export function loading(label = "Loading") {
-  return h("div.loading", { role: "status", "aria-live": "polite" }, h("span.spinner", { "aria-hidden": "true" }), h("span", `${label}…`));
+  return h("div.loading", { role: "status", "aria-live": "polite" },
+    h("div.loading-copy", h("span.loading-mark", { "aria-hidden": "true" }), h("span", `${label}…`)),
+    h("div.skeleton-stack", { "aria-hidden": "true" },
+      h("span.skeleton.sk-line.is-short"),
+      h("span.skeleton.sk-line"),
+      h("span.skeleton.sk-line.is-mid"),
+      h("span.skeleton.sk-block")));
+}
+
+/** A guide to the kind of work an assessment involves. The index follows elapsed time and the phases the
+ *  server actually reports (still working, retrying). It is not a claim that the server has finished a step. */
+export const READING_STAGES = [
+  "Matching you with PMs who have a background like yours",
+  "Looking at how those careers moved",
+  "Writing your career assessment",
+];
+
+export function readingStageIndex(elapsed, attempt, phase) {
+  if (attempt > 1 || phase === "retrying" || phase === "still_working" || elapsed >= 36) return 2;
+  if (elapsed >= 16) return 1;
+  return 0;
+}
+
+export function readingProgress({ elapsed = 0, attempt = 1, phase = null, message }) {
+  const index = readingStageIndex(elapsed, attempt, phase);
+  return h("div.reading-progress",
+    h("div.reading-top",
+      h("p.reading-kicker", "Your career assessment"),
+      h("p.reading-live", { id: "ov-ai-status", role: "status" }, message)),
+    h("div.reading-track", { "aria-hidden": "true" }, h("span.reading-fill")),
+    h("ol.reading-steps", { "aria-label": "What this assessment involves" }, READING_STAGES.map((label, i) => h(
+      `li.reading-step${i < index ? ".is-done" : i === index ? ".is-current" : ".is-upcoming"}`,
+      { "data-reading-step": String(i) },
+      h("span.reading-step-mark", { "aria-hidden": "true" }),
+      h("span.reading-step-label", label)))),
+    h("p.reading-note", "A guide to the wait. Trace reports that the assessment is still going, not which step it has reached."),
+    h("div.skeleton-stack", { "aria-hidden": "true" },
+      h("span.skeleton.sk-line.is-title"),
+      h("span.skeleton.sk-line"),
+      h("span.skeleton.sk-line.is-mid")));
+}
+
+/** Updates the live status and the guide, without rebuilding the panel (the poll keeps the same nodes). */
+export function syncReadingProgress(elapsed, attempt, phase, message) {
+  const live = document.getElementById("ov-ai-status");
+  if (!live) return;
+  if (message) live.textContent = message;
+  const root = live.closest(".reading-progress");
+  if (!root) return;
+  const index = readingStageIndex(elapsed, attempt, phase);
+  root.querySelectorAll(".reading-step").forEach((el) => {
+    const i = Number(el.getAttribute("data-reading-step"));
+    el.classList.toggle("is-done", i < index);
+    el.classList.toggle("is-current", i === index);
+    el.classList.toggle("is-upcoming", i > index);
+  });
 }
 
 export function errorState(error, retry) {
   return h("div.error-state", { role: "alert" },
-    h("p.error-title", "That didn't load"),
-    h("p.muted", (error && error.message) || "Something went wrong."),
-    retry ? button("Try again", { variant: "secondary", onClick: retry }) : null);
+    h("div.error-mark", { "aria-hidden": "true" }),
+    h("div.error-copy",
+      h("p.error-title", "That didn't load"),
+      h("p.muted", (error && error.message) || "Something went wrong.")),
+    retry ? h("div.error-actions", button("Try again", { onClick: retry })) : null);
 }
 
 /** A live region for short confirmations ("Saved"). */

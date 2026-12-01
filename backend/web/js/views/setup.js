@@ -98,7 +98,12 @@ function consentStep(body, ctx, done) {
 
 // --------------------------------------------------------------------------- your resume
 export function processing(text) {
-  return h("div.progress", h("div.progress-bar", { role: "progressbar", "aria-label": text }), h("span", `${text}…`));
+  return h("div.reading-progress",
+    h("p.reading-live", { role: "status" }, `${text}…`),
+    h("div.reading-track", { role: "progressbar", "aria-label": text }, h("span.reading-fill")),
+    h("div.skeleton-stack", { "aria-hidden": "true" },
+      h("span.skeleton.sk-line"),
+      h("span.skeleton.sk-line.is-mid")));
 }
 
 /** The full notice in a dialog: the page underneath (and any chosen file) is left exactly as it was. */

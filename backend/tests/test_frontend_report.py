@@ -128,7 +128,7 @@ def test_profile_groups_preserve_provenance():
     p = code_of("views/workspace/profile.js")
     for part in ("rm.capabilities", "Trace read this line", "You categorised this line", "Needs your action",
                  'e.review.status === "pending_review"', "is not evidence that you haven't done it", "A job title is never",
-                 "historiesNote(rm)", "takes precedence over Trace's reading"):
+                 "historiesNote(rm)", "takes precedence over what Trace read from your words"):
         assert part in p, part
     assert "categorised by you" not in ALL and "Transferable" not in ALL
 

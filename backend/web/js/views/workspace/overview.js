@@ -9,7 +9,7 @@
 // or estimated here, and a hidden or banded research figure stays hidden.
 import { api } from "../../api.js";
 import { h } from "../../dom.js";
-import { button, notice } from "../../ui.js";
+import { button, notice, readingProgress, syncReadingProgress } from "../../ui.js";
 import { GOAL_NOTE, goalEditor, goalPhrase, icon, lower, pageHead, scopeAnswers, sectionHref, syntheticNote, textLink } from "./common.js";
 
 const STATE_CHIP = { evidence_found: ["Evidence found", ""], needs_context: ["Needs more context", ".is-info"],
@@ -189,12 +189,12 @@ function peerPanel(ws) {
   const patterns = peers.patterns || [];
   const takeaways = peers.takeaways || [];
   return h("section.ws-section.ov-peers", { "aria-labelledby": "ov-peers" },
-    h("div.ws-section-head", h("h2.ws-h2", { id: "ov-peers" }, h("span.ov-letter", "A"), peers.headline || "PMs with paths like yours")),
+    h("div.ws-section-head", h("h2.ws-h2", { id: "ov-peers" }, h("span.ov-letter", "A"), peers.headline || "PMs with a background like yours")),
     h("article.ws-card.ov-peers-card",
-      h("p.ov-kind", peers.match_line || "Matched by similarity of career path."),
+      h("p.ov-kind", peers.match_line || "PMs with a background like yours."),
       peers.preface ? h("p", peers.preface) : null,
-      peers.neighbour_count ? h("p.ws-display-sm", `${peers.neighbour_count} closest PMs`) : null,
-      h("p", peers.disclaimer || "These are patterns across the closest profiles, not a prediction and not a guarantee."),
+      peers.neighbour_count ? h("p.ws-display-sm", `${peers.neighbour_count} PMs with a background like yours`) : null,
+      h("p", peers.disclaimer || "These describe PMs with a background like yours. They are not a prediction and not a guarantee."),
       patterns.length ? h("ul.ov-caps", patterns.map((item) => h("li.ov-cap", h("p", item.text)))) : null,
       takeaways.length ? h("div", h("h3.ws-h3", "What they did"), h("ul.plain-list", takeaways.map((line) => h("li", line)))) : null,
       h("p.small.muted", peers.note || "")));
@@ -212,8 +212,8 @@ function later(a, b) {
 
 function aiStatusMessage(elapsed, attempt, phase) {
   if (attempt > 1 || phase === "retrying") return "Still working — trying once more. This will not hang.";
-  if (elapsed >= 30 || phase === "still_working") return "Still working. A careful reading can take about a minute and a half.";
-  return "Reading your experience. This usually takes about a minute.";
+  if (elapsed >= 30 || phase === "still_working") return "Still working. A careful assessment can take about a minute and a half.";
+  return "Preparing your career assessment. This usually takes about a minute.";
 }
 
 function aiPanel(ws) {
@@ -237,15 +237,15 @@ function aiPanel(ws) {
           aiPanel.timer = null;
           aiPanel.gaveUp = true;
           aiPanel.started = null;
-          if (ws.refreshAi) ws.refreshAi({ status: "retry", detail: "The reading took too long. It can be tried again. Your plan is unchanged." });
+          if (ws.refreshAi) ws.refreshAi({ status: "retry", detail: "The assessment took too long. It can be tried again. Your next-move plan is unchanged." });
           return;
         }
         try {
           const next = await api.aiNarrative(ws.target);
-          const label = document.getElementById("ov-ai-status");
           if (!next || next.status === "pending" || next.status === "not_started") {
             const elapsed = later(local, Number(next && next.elapsed_s) || 0);
-            if (label) label.textContent = aiStatusMessage(elapsed, (next && next.attempt) || 1, next && next.phase);
+            const attempt = (next && next.attempt) || 1;
+            syncReadingProgress(elapsed, attempt, next && next.phase, aiStatusMessage(elapsed, attempt, next && next.phase));
             return;
           }
           clearInterval(aiPanel.timer);
@@ -256,24 +256,35 @@ function aiPanel(ws) {
       }, 2000);
     }
     return h("section.ws-section.ov-ai", { "aria-labelledby": "ov-ai", "aria-busy": "true" }, head,
-      h("article.ws-card",
-        h("div.loading", { role: "status", "aria-live": "polite" },
-          h("span.spinner", { "aria-hidden": "true" }),
-          h("span", { id: "ov-ai-status" }, aiStatusMessage(waited(), ai.attempt || 1, ai.phase)))));
+      h("article.ws-card.reading-card",
+        readingProgress({
+          elapsed: waited(),
+          attempt: ai.attempt || 1,
+          phase: ai.phase,
+          message: aiStatusMessage(waited(), ai.attempt || 1, ai.phase),
+        })));
   }
   if (aiPanel.timer) { clearInterval(aiPanel.timer); aiPanel.timer = null; }
   if (ai.status !== "ready") {
     const env = (ai.env || ["TRACE_AI_ASSESSMENT", "TRACE_LLM_API_KEY", "TRACE_LLM_MODEL", "TRACE_LLM_BASE_URL"]).join(", ");
+    const retry = ai.status === "not_configured" ? null : button("Try the assessment again");
+    if (retry) retry.addEventListener("click", () => {
+      aiPanel.gaveUp = false;
+      aiPanel.started = null;
+      if (aiPanel.timer) { clearInterval(aiPanel.timer); aiPanel.timer = null; }
+      if (ws.refreshAi) ws.refreshAi({ status: "pending", elapsed_s: 0, attempt: 1 });
+    });
     return h("section.ws-section.ov-ai", { "aria-labelledby": "ov-ai" }, head,
-      h("article.ws-card",
+      h("article.ws-card.reading-fallback",
         h("p", ai.status === "not_configured"
-          ? "The live reading is off until a model is configured. Trace will not invent one."
+          ? "The career assessment is off until a model is configured. Trace will not invent one."
           : ai.status === "retry"
-            ? (ai.detail || "The reading didn't finish. Open the plan again to try once more. Your saved plan is unchanged.")
-            : "The model didn't return a reading this time. Your saved plan below is unchanged."),
+            ? (ai.detail || "The assessment didn't finish. Open the plan again to try once more. Your next-move plan is unchanged.")
+            : "The model didn't return an assessment this time. Your next-move plan below is unchanged."),
         h("p.small.muted", ai.status === "not_configured"
           ? `Set ${env}. The key stays in the environment.`
-          : (ai.status === "retry" ? null : (ai.detail || "")))));
+          : (ai.status === "retry" ? null : (ai.detail || ""))),
+        retry ? h("div.actions", retry) : null));
   }
   const quote = (ids) => {
     const rows = cite(ws, ids);
@@ -284,7 +295,7 @@ function aiPanel(ws) {
   return h("section.ws-section.ov-ai", { "aria-labelledby": "ov-ai" }, head,
     h("article.ws-card",
       h("p.ov-kind", "From your own experience"),
-      ai.opening ? h("p.ws-display-sm", ai.opening) : null,
+      ai.opening ? h("p.ws-display-sm.reading-opening", ai.opening) : null,
       h("div.ov-routes",
         h("div", h("h3.ws-h3", "What stands out"),
           strengths.length ? h("ul.ov-caps", strengths.map((item) => h("li.ov-cap", h("p", item.text), item.why ? h("p.small.muted", item.why) : null, quote(item.evidence_ids))))
@@ -293,7 +304,7 @@ function aiPanel(ws) {
           gaps.length ? h("ul.plain-list", gaps.map((item) => h("li", item.text, item.why ? h("p.small.muted", item.why) : null))) : h("p.muted", "No gap was stated."))),
       (ai.transferable || []).length ? h("div", h("h3.ws-h3", "How this carries over"),
         h("ul.ov-caps", ai.transferable.map((item) => h("li.ov-cap", h("p", item.text), quote(item.evidence_ids))))) : null,
-      (ai.questions || []).length ? h("div", h("h3.ws-h4", "A question, if you want the reading to be sharper"),
+      (ai.questions || []).length ? h("div", h("h3.ws-h4", "A question, if you want the assessment to be sharper"),
         h("ul.plain-list", ai.questions.map((q) => h("li", q.text)))) : null,
       (ai.steps || []).length ? h("div", h("h3.ws-h3", "Concrete steps"),
         h("ol.ov-actions", ai.steps.map((step) => h("li.ov-action", h("p.ws-strong", step.text), step.why ? h("p.small", step.why) : null, quote(step.evidence_ids))))) : null,
