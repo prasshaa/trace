@@ -48,9 +48,10 @@ def test_the_notice_records_the_default_preference_and_never_a_consent(rc, users
     assert (first["preference"], first["notice_acknowledged"], first["activation"]) == (None, False, "not_chosen")
     assert first["notice"]["version"] == NOTICE and first["notice"]["is_consent_record"] is False
     text = " ".join(first["notice"]["paragraphs"])
-    assert "cannot promise complete anonymity" in text
-    assert "uses your data anonymously to improve recommendations for everyone" in text
-    assert "never shown or shared with other users" in text and "change this in Settings" in text
+    assert "Your profile stays anonymous." in text
+    assert "You are never shown to anyone else as an individual." in text
+    assert "You can export or delete your data." in text
+    assert "cannot promise complete anonymity" not in text
     assert "is shared" not in text and "has been shared" not in text
     assert acknowledge(rc, h, "trace-data-use-notice-v0").status_code == 409    # only the version shown
     r = acknowledge(rc, h)

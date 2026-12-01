@@ -57,7 +57,7 @@ def test_the_notice_has_one_continue_and_no_choice():
 def test_settings_offer_exactly_two_mutually_exclusive_modes_and_separate_status():
     s = code_of("views/settings.js")
     assert '["shared", "private"].map' in s and s.count('type: "radio"') == 1   # one radio group, two options
-    assert "Use my data anonymously to improve recommendations for everyone" in s
+    assert "Use my profile anonymously to improve Trace" in s
     assert "Use my career information only for my recommendations" in s
     assert '"Sharing preference"' in s and '"Profile status"' in s
     assert 'if (result.preference !== "private") throw' in s                  # shown only after the API confirms
@@ -99,7 +99,7 @@ def test_user_facing_text_avoids_internal_terms_and_anonymity_promises():
     every = (HTML + "\n".join(JS.values())).lower()
     for promise in ("fully anonymous", "completely anonymous", "100% anonymous", "anonymised so no one", "guaranteed anonymity"):
         assert promise not in every, promise
-    assert "Your individual career profile is never shown to other users. Shared career insights are shown only as group patterns." in HTML
+    assert "Your profile stays anonymous. You are never shown to anyone else as an individual. You can export or delete your data." in HTML
 
 
 def test_approved_sign_in_copy():

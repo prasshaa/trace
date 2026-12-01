@@ -76,7 +76,14 @@ def register(app: FastAPI) -> None:
                                                       "message": "The request is not valid.", "fields": fields})
 
     @app.exception_handler(TokenRejected)
-    async def _token(_: Request, exc: TokenRejected):
+    async def _token(request: Request, exc: TokenRejected):
+        from app.api.ratelimit import client_ip, rejected_token
+        try:
+            rejected_token(client_ip(request))
+        except RateLimited as limited:
+            resp = _body(429, "rate_limited")
+            resp.headers["Retry-After"] = str(limited.retry_after)
+            return resp
         return _body(401, "unauthorized")                          # never says which check failed
 
     @app.exception_handler(RateLimited)

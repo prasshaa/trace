@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     rate_limit_mutation_ip: str = "600/60"
     rate_limit_read_user: str = "60/60"           # pathway and insights (the expensive reads)
     rate_limit_read_ip: str = "240/60"
+    # A model reading is much more expensive than a plan read. Charged only when a narrative is actually started.
+    rate_limit_narrative_user: str = "8/3600"
+    rate_limit_narrative_ip: str = "24/3600"
 
     # Reference cohorts the API may serve (comma-separated, server-controlled). "synthetic" is the 41-profile synthetic
     # sample; "consented_real" is the consented, de-identified real reference pool. There is never a combined cohort.

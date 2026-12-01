@@ -1,49 +1,112 @@
-/* Trace design tokens. Editorial and restrained: warm paper, ink text, one accent (deep teal) used for the primary
-   action, the user's route and their own data. Every text/surface pair used meets WCAG AA (contrast noted). */
+/* Trace design tokens.
+   Premium product UI: warm off-white, ink, one green accent (the landing page's #0E4A44), and a display serif used only for a few headlines.
+   Self-hosted fonts (SIL Open Font License): Inter for UI, Instrument Serif for display.
+   Every text/surface pair used for reading text meets WCAG AA. Keep these values in sync with the landing site.
+
+   Colour
+     paper            #FAFAF9   page background
+     surface          #FFFFFF   cards
+     surface-sunk     #F5F5F4   quiet fills
+     surface-tint     #E7F3F1   selected / accent wash
+     border           #E7E5E4   1px hairline
+     border-strong    #D6D3D1
+     ink              #0F172A   primary text, 17:1 on paper
+     ink-2            #334155   secondary text, 9.9:1 on paper
+     ink-3            #64748B   muted text, 4.6:1 on paper, 4.8:1 on white
+     accent           #0E4A44   landing-page green, 10.1:1 white on accent
+     accent-strong    #0A3531   hover, 13.4:1 white on accent
+     accent-soft      #E7F3F1
+
+   Type
+     UI               Inter, 15px body, 13px supporting, 12px meta
+     Display          Instrument Serif, 32–44px, tight tracking, weight 400
+     Headings         Inter, 20–28px, tracking -0.02em to -0.03em
+
+   Space            8px grid (4px for fine adjustments)
+   Radius           8 / 12 / 16px
+   Shadow           soft layered, ink at low alpha
+   Focus            2px white gap, 2px green ring
+*/
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/app/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/app/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/app/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/app/fonts/instrument-serif-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* Surfaces */
-  --paper: #f6f3ed;
+  --paper: #fafaf9;
   --surface: #ffffff;
-  --surface-sunk: #efebe3;
-  --surface-tint: #e9f1ef;
-  --border: #e2dcd1;
-  --border-strong: #c9c1b3;
+  --surface-sunk: #f5f5f4;
+  --surface-tint: #e7f3f1;
+  --border: #e7e5e4;
+  --border-strong: #d6d3d1;
 
   /* Ink */
-  --ink: #17191c;            /* 16.5:1 on paper */
-  --ink-2: #464b52;          /* 8.4:1 on paper */
-  --ink-3: #62676f;          /* 5.3:1 on paper, 5.9:1 on white */
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
 
   /* Accent */
-  --accent: #0f5a53;         /* 8.0:1 on white */
-  --accent-strong: #0a403b;
-  --accent-soft: #dcebe8;
-  --accent-bar: #2a7a72;     /* chart fill: 4.9:1 on white (non-text 3:1 met) */
-  --track: #ebe6dc;
+  --accent: #0e4a44;
+  --accent-strong: #0a3531;
+  --accent-soft: #e7f3f1;
+  --mint: #e4f3ef;
+  --accent-bar: #0e4a44;
+  --gradient: #0e4a44;
+  --track: #e7e5e4;
 
   /* Status: always paired with a text label, never colour alone */
-  --positive: #1d6638;
-  --positive-soft: #e3f1e7;
-  --caution: #845000;
-  --caution-soft: #faefd9;
-  --danger: #9e2a2a;
-  --danger-soft: #f9e5e3;
-  --info: #234a72;
-  --info-soft: #e8eff6;
+  --positive: #166534;
+  --positive-soft: #ecfdf3;
+  --caution: #92400e;
+  --caution-soft: #fffbeb;
+  --danger: #9f1239;
+  --danger-soft: #fff1f2;
+  --info: #1e3a8a;
+  --info-soft: #eff6ff;
 
-  /* Type */
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --text-xs: 0.78rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.35rem;
-  --text-2xl: 1.7rem;
-  --text-3xl: clamp(1.85rem, 1.35rem + 2vw, 2.5rem);
-  --text-display: clamp(2.2rem, 1.4rem + 3vw, 3.4rem);
+  /* Type. Body is 15px. Display is reserved for the sign-in headline and the plan title. */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --text-xs: 0.75rem;      /* 12 */
+  --text-sm: 0.8125rem;    /* 13 */
+  --text-md: 0.9375rem;    /* 15 */
+  --text-lg: 1.0625rem;    /* 17 */
+  --text-xl: 1.25rem;      /* 20 */
+  --text-2xl: 1.5rem;      /* 24 */
+  --text-3xl: clamp(1.5rem, 1.35rem + 0.4vw, 1.75rem);          /* 24–28 */
+  --text-display: clamp(2rem, 1.55rem + 1.4vw, 2.75rem);        /* 32–44 */
 
-  /* Space (4px base) */
+  /* Space: 8px grid, with 4px steps for fine alignment */
   --s1: 0.25rem;
   --s2: 0.5rem;
   --s3: 0.75rem;
@@ -51,17 +114,17 @@
   --s5: 1.5rem;
   --s6: 2rem;
   --s7: 3rem;
-  --s8: 4.5rem;
+  --s8: 4rem;
 
   /* Shape */
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --shadow: 0 1px 2px rgba(23, 25, 28, 0.04), 0 1px 6px rgba(23, 25, 28, 0.03);
-  --shadow-raised: 0 2px 4px rgba(23, 25, 28, 0.05), 0 12px 32px rgba(23, 25, 28, 0.08);
-  --focus: 0 0 0 2px #ffffff, 0 0 0 4px #0f5a53;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-raised: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06), 0 24px 48px rgba(15, 23, 42, 0.04);
+  --focus: 0 0 0 2px #ffffff, 0 0 0 4px #0e4a44;
 
-  --content: 70rem;
-  --narrow: 46rem;
-  --header-h: 3.75rem;
+  --content: 72rem;
+  --narrow: 40rem;
+  --header-h: 3.5rem;
 }

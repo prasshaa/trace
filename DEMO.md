@@ -49,7 +49,9 @@ cd backend && .venv/bin/python -m scripts.load_peer_cohort --csv PATH --dsn-env 
 ```
 
 `DATABASE_URL` is the admin connection string, read from the environment and never printed. The plan then shows
-"PMs with paths like yours" from group patterns only. `TRACE_CAREER_ORIGINS` is unchanged.
+"PMs with a background like yours" from group patterns only. `TRACE_CAREER_ORIGINS` is unchanged.
+For a demo of semantic cohort search, set `TRACE_PEER_MATCHING=1`, `TRACE_EMBEDDINGS=1` and `TRACE_SEMANTIC_RETRIEVAL=1`
+together. All three stay off unless the environment sets them. Do not set them on production.
 
 ## Model and retrieval
 
@@ -68,7 +70,7 @@ The narrative is off until these are set in the environment (or `.env`, which is
 | `TRACE_EMBEDDINGS` | `1` to compute gte-small vectors locally |
 | `TRACE_SEMANTIC_RETRIEVAL` | `1` to use the pgvector hybrid function |
 
-The plan returns immediately. The page shows “Reading your experience.” After about 30 seconds it says it is still working, and if the first call times out or the provider returns a server error it tries once more. The wait stops on its own. It does not hang.
+The plan returns immediately. The page shows “Preparing your career assessment.” After about 30 seconds it says it is still working, and if the first call times out or the provider returns a server error it tries once more. The wait stops on its own. It does not hang.
 The model call shuts the socket down when its budget ends, including when headers have already arrived and the body is still arriving. The first try uses `TRACE_LLM_FIRST_ATTEMPT_SECONDS` (default 90). A timeout or a server error is tried once more only when that try was faster than half of `TRACE_LLM_TIMEOUT` and time remains. The browser keeps asking for the reading for 240 seconds. On Cloud Run, set the service request timeout to at least 300 seconds so that wait is not cut off (`gcloud run services update SERVICE --timeout=300`). The page returns immediately; the model runs while those polls are in flight. `TRACE_LLM_REASONING_EFFORT` stays `low`. Omitting it makes grok-4.7 reason at high, which uses more reasoning tokens. The chat endpoint has no separate reasoning-token cap.
 A short profile (eight excerpts or fewer) is passed in full. A longer one is ranked with local gte-small, and with
 pgvector when `TRACE_SEMANTIC_RETRIEVAL=1` and the database is available. A denial and a measured result are always kept.

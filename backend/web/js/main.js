@@ -253,14 +253,10 @@ function privacyPage(root) {
     h("header.page-header",
       h("p.eyebrow", "Privacy notice"),
       h("h1.page-title", { tabindex: "-1" }, "How Trace handles your information"),
-      h("p.lead", "This is a plain description of the product, not a legal opinion.")),
+      h("p.lead", "Your profile stays anonymous.")),
     h("section.card",
-      h("p", "Trace uses your account email to sign you in, and the career details you confirm — jobs, education, skills and the lines you keep — to build your own plan."),
-      h("p", "The resume file itself is read in memory and is not stored. Trace keeps a size, a type and a fingerprint."),
-      h("p", "Your profile is private to you. Sharing with other people is off until you turn it on in Profile settings. Other people never see your profile; shared patterns, when they exist, are groups."),
-      h("p", "When the AI reading is switched on for a demo, the confirmed lines needed for that reading are sent to the model provider named in the server environment. Embeddings, when they are used, are computed on Trace's own server and are not sent to that provider."),
-      h("p", "You can download a JSON copy of your data from Profile settings, clear your career profile, or delete your account. Deleting the account removes the sign-in and the career data that belongs to it."),
-      h("p.muted.small", "Questions about a production deployment should go to the person who runs that site.")),
+      h("p", "You are never shown to anyone else as an individual."),
+      h("p", "You can export or delete your data.")),
     h("p", h("a", { href: "#/" }, "Back"))));
   const title = root.querySelector(".page-title");
   if (title) title.focus({ preventScroll: true });

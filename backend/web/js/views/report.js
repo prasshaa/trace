@@ -6,7 +6,7 @@
 import { api } from "../api.js";
 import { h, mount } from "../dom.js";
 import { busy, button, disclosure, errorState, loading, notice } from "../ui.js";
-import { SECTIONS, dateOf, icon, sectionHref, sourceIndex } from "./workspace/common.js";
+import { SECTIONS, dateOf, sectionHref, sourceIndex } from "./workspace/common.js";
 import * as overview from "./workspace/overview.js";
 import * as roadmapView from "./workspace/roadmap.js";
 import * as learn from "./workspace/learn.js";
@@ -129,10 +129,9 @@ function draw(root, ctx, key) {
   };
   const support = SUPPORTING[key] || null;
   const section = SECTIONS.find((s) => s.key === (support ? support.parent : key));
-  const nav = h("nav.ws-nav", { "aria-label": "Your workspace" },
-    h("p.ws-eyebrow.ws-nav-label", "Your workspace"),
-    h("ul", SECTIONS.map((s) => h("li", h(`a.ws-nav-link${s.key === section.key ? ".is-active" : ""}`,
-      { href: sectionHref(target, s.key), "aria-current": s.key === key ? "page" : (s.key === section.key ? "location" : null) }, icon(s.icon), h("span", s.label))))));
+  const nav = h("nav.ws-tabs", { "aria-label": "Your workspace" },
+    h("ul", SECTIONS.map((s) => h("li", h(`a.ws-tab${s.key === section.key ? ".is-active" : ""}`,
+      { href: sectionHref(target, s.key), "aria-current": s.key === key ? "page" : (s.key === section.key ? "location" : null) }, s.label)))));
   const picker = h("select.ws-picker", { "aria-label": "Workspace section" },
     SECTIONS.map((s) => h("option", { value: s.key, selected: s.key === section.key }, s.label)),
     support ? h("option", { value: support.key, selected: true }, `› ${support.label}`) : null);
@@ -145,8 +144,8 @@ function draw(root, ctx, key) {
     ? notice(`Your profile or Trace's role knowledge changed since your previous plan (saved ${dateOf(cache.previous.created_at)}), `
       + "so Trace saved an updated plan. Your earlier plan is kept.", { tone: "info", role: "status" }) : null;
   mount(root, h("section.ws-page",
-    h("aside.ws-side", nav),
     h("div.ws-main",
+      nav,
       h("div.ws-topbar",
         h("nav.ws-crumbs", { "aria-label": "Breadcrumb" }, h("a", { href: sectionHref(target, "overview") }, "My plan"),
           h("span", { "aria-hidden": "true" }, "›"),

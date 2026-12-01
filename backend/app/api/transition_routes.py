@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Literal, Optional
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, Depends, Path, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.capability_routes import Context
@@ -251,11 +251,13 @@ def _service(conn: psycopg.Connection = Depends(db_connection)) -> TransitionPla
 
 
 @router.post("/transition-plan", response_model=PlanView, status_code=201, dependencies=[Depends(limit("mutation"))])
-def create_plan(response: Response, target: str = TARGET, context: List[Context] = Query(default=[]),
+def create_plan(request: Request, response: Response, target: str = TARGET, context: List[Context] = Query(default=[]),
                 scope: Optional[Literal["portfolio"]] = Query(default=None),
                 ctx: OwnerContext = Depends(owner_context), service: TransitionPlanService = Depends(_service),
                 sequencing: SequencingContext = Depends(sequencing_context), cohort: str = Depends(requested_cohort)) -> PlanView:
     response.headers["Cache-Control"] = "no-store"
+    from app.api.ratelimit import bind_client_ip, client_ip
+    bind_client_ip(client_ip(request))
     # scope=portfolio: the user states that the target role has portfolio scope (D31: only then does L1 count for routes)
     run = service.create_plan(ctx, sequencing, target, context, EVIDENCE_MODE[cohort], portfolio_scope=scope == "portfolio")
     return _with_freshness(service, ctx, run, cohort)
